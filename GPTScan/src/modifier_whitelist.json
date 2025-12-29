@@ -1,0 +1,6 @@
+[
+    "onlyRouter",
+    "onlyKeeper",
+    "onlyVault",
+    "onlyDeployer"
+]

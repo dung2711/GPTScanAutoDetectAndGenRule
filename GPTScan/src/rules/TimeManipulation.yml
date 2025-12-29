@@ -1,0 +1,92 @@
+name: time-manipulation
+property:
+  - function uses timestamp for logic
+  - that miners can manipulate
+functions:
+  - play
+  - bet
+  - lottery
+  - random
+  - generate
+  - pick
+  - select
+  - winner
+  - draw
+  - spin
+  - roll
+  - gamble
+  - game
+  - raffle
+  - contest
+  - reward
+  - distribute
+  - payout
+  - invest
+  - claim
+  - randomGen
+  - payOut
+  - checkSale
+  - isSaleFinished
+  - isFinished
+  - hasEnded
+  - finalize
+function_public: False
+function_inside:
+  - "block.timestamp"
+  - "block.number"
+  - "now"
+  - "random"
+  - "sha3"
+  - "keccak256"
+  - "randomGen"
+  - "getRandom"
+  - "getTimestamp"
+  - "now %"
+  - "now /"
+  - "now *"
+function_not_inside:
+  - "// safe"
+  - "oracle"
+  - "chainlink"
+  - "VRF"
+  - "SAFE_TIMESTAMP"
+  - "if (block.timestamp <"
+  - "if (block.timestamp >"
+  - "require(block.timestamp <"
+  - "require(block.timestamp >"
+gpt:
+  - role: user
+    content: |
+      Evaluate BOTH properties:
+      1. function uses timestamp for logic
+      2. that miners can manipulate
+      
+      Check if uses block.timestamp, block.number, or now in:
+      - Calculations (%, /, *, etc.)
+      - Conditions (if, require)
+      - Random generation (sha3, keccak256)
+      
+      These are manipulable by miners within bounds.
+      
+      Respond with BOTH:
+      {"1": "Yes", "2": "Yes"} - uses timestamp AND manipulable
+      {"1": "Yes", "2": "No"} - uses timestamp but not manipulable
+      {"1": "No", "2": "Yes"} - manipulable but no timestamp  
+      {"1": "No", "2": "No"} - neither
+activate: "yes"
+output:
+  title: "TM-001: Time Manipulation Vulnerability"
+  description: The function uses block.timestamp or block.number for generating randomness or making critical decisions. Miners can manipulate these values within certain bounds, allowing them to influence outcomes like lottery results, winner selection, or access control. This makes the randomness predictable and the logic exploitable.
+  recommendation: |
+    1. Never use block.timestamp or block.number for randomness
+    2. Use Chainlink VRF (Verifiable Random Function) for secure randomness
+    3. Use commit-reveal schemes for user-generated randomness
+    4. For time-locks, use block.timestamp with sufficient time buffers (15+ seconds)
+    5. Consider using block hashes with future block numbers (but note limitations)
+    6. Avoid using block properties for any security-critical decisions
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "block.timestamp"

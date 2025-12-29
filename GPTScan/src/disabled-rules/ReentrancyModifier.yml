@@ -1,0 +1,39 @@
+name: reentrancy-modifier
+property:
+  - function uses modifiers
+  - modifier makes external call before state update
+functions:
+  - airDrop
+  - airdrop
+  - distribute
+  - mint
+  - claim
+  - claimTokens
+function_public: True
+function_inside:
+  - "modifier"
+function_not_inside:
+  - "ReentrancyGuard"
+  - "nonReentrant"
+check_only_modifier: False
+activate:
+  "yes"
+output:
+  title: "SWC-107: Reentrancy Vulnerability (Modifier)"
+  description: "Function modifiers make external calls before state updates, creating reentrancy risk."
+  recommendation: |
+    1. Ensure modifiers don't make external calls
+    2. Update state BEFORE any external calls in modifiers
+    3. Use ReentrancyGuard modifier
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "modifier"
+gpt:
+  - role: user
+    content: |
+      Does this function use modifiers and update state after them?
+      
+      JSON: {"1": "Yes"} or {"1": "No"}

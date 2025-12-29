@@ -1,0 +1,28 @@
+name: bad-randomness-v3
+property:
+- Uses block properties for randomness
+- Lack of proper randomness validation
+functions:
+- addHashes128
+- calcHashes
+- getHash
+- makeBet
+function_public: false
+function_inside:
+- block.blockhash
+- block.number
+function_not_inside:
+- require(
+- assert(
+output:
+  title: 'HIGH: Detects the use of block properties for randomness in Solidity contracts'
+  description: Detects the use of block properties for randomness in Solidity contracts
+  recommendation: Review and fix the identified vulnerability.
+activate: 'yes'
+check_only_modifier: false
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+    - CONSTANT: block.number

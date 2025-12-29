@@ -1,0 +1,79 @@
+name: bad-randomness
+property:
+  - function uses block properties
+  - uses block data in calculations
+functions:
+  - deal
+  - random
+  - getRandom
+  - generateRandom
+  - rand
+  - shuffle
+  - lottery
+  - draw
+  - pick
+  - select
+  - winner
+  - pickWinner
+  - selectWinner
+  - chooseWinner
+  - drawWinner
+  - roll
+  - dice
+  - buyTickets
+  - endRaffle
+  - GuessTheRandomNumberChallenge
+  - Ethraffle_v4b
+  - BlackJack
+  - guess
+  - isComplete
+  - makeBet
+  - bet
+  - placeBet
+  - Lottery
+  - settle
+  - lockInGuess
+  - PredictTheBlockHashChallenge
+  - won
+  - betOf
+  - playSystem
+  - playRandom
+  - play
+  - SmartBillions
+  - calcHashes
+  - putHash
+function_public: False
+function_inside:
+  - "block.number"
+  - "block.timestamp"
+  - "block.blockhash"
+  - "block.difficulty"
+  - "now"
+  - "keccak256"
+  - "sha256"
+function_not_inside:
+  - "oracle"
+  - "chainlink"
+  - "VRF"
+check_only_modifier: False
+activate:
+  "yes"
+output:
+  title: "SWC-120: Weak Sources of Randomness from Chain Attributes"
+  description: "Function uses predictable blockchain attributes (block.number, block.timestamp, block.blockhash) for randomness generation, which can be manipulated by miners."
+  recommendation: |
+    1. Use Chainlink VRF (Verifiable Random Function) for secure randomness
+    2. Use commit-reveal schemes for on-chain randomness
+    3. Never rely on block.timestamp, block.number, or block.blockhash for critical random values
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "block."
+gpt:
+  - role: user
+    content: |
+      Look at the code. Does it use block.number, block.timestamp, block.blockhash, block.difficulty, or now?
+      
+      JSON: {"1": "Yes"} or {"1": "No"}

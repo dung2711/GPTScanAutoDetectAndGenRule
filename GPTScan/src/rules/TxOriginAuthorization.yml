@@ -1,0 +1,49 @@
+name: tx-origin-authorization
+property:
+  - function uses tx.origin for authorization instead of msg.sender
+  - and this allows phishing attacks where attacker tricks owner into calling malicious contract
+functions:
+  - send
+  - transfer
+  - withdraw
+  - withdrawAll
+  - execute
+  - call
+  - transferFrom
+function_public: True
+function_inside:
+  - tx.origin
+function_not_inside:
+  - msg.sender
+check_only_modifier: False
+activate:
+  "yes"
+output:
+  title: "SWC-115: Authorization through tx.origin"
+  description: The function uses tx.origin for authorization checks instead of msg.sender. This is dangerous because tx.origin represents the original sender of the transaction chain, not the immediate caller. An attacker can create a malicious contract that calls this function, and if the contract owner interacts with the malicious contract, tx.origin will be the owner, bypassing the authorization check.
+  recommendation: |
+    1. Never use tx.origin for authorization - always use msg.sender
+    2. Replace require(tx.origin == owner) with require(msg.sender == owner)
+    3. Use msg.sender to check the immediate caller of the function
+    4. Be aware that tx.origin will be deprecated in future Solidity versions
+    5. Implement proper access control patterns using modifiers with msg.sender
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "tx.origin"
+gpt:
+  - role: user
+    content: |
+      Does this function use tx.origin for access control or authorization?
+      
+      Look for patterns like:
+      - require(tx.origin == owner)
+      - if (tx.origin == authorized)
+      - tx.origin comparison in authorization logic
+      
+      Answer YES if tx.origin is used for any authorization/access control check.
+      Answer NO if tx.origin is not used, or only used for informational purposes (not access control).
+      
+      Respond with JSON: {"1": "Yes"} or {"1": "No"}

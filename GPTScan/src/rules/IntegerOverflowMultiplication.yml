@@ -1,0 +1,56 @@
+name: integer-overflow-multiplication
+property:
+  - function modifies variable using multiplication
+  - and lacks SafeMath protection for overflow
+functions:
+  - batchTransfer
+  - batchSend
+  - multiTransfer
+  - multiSend
+  - distribute
+  - airdrop
+  - batch
+  - buy
+  - sell
+  - purchase
+  - run
+  - multiply
+  - calculate
+  - compute
+  - overflow
+  - local
+  - mul
+function_public: True
+function_inside:
+  - "*"
+function_not_inside:
+  - ".mul("
+  - "SafeMath.mul"
+  - "SafeMath."
+check_only_modifier: False
+activate:
+  "yes"
+output:
+  title: "SWC-101: Integer Overflow in Multiplication"
+  description: "Function performs unchecked multiplication (cnt * value or similar) without using SafeMath, which can cause integer overflow. An attacker can provide values that overflow to a small number, bypassing balance checks and stealing tokens."
+  recommendation: |
+    1. Use SafeMath library for all arithmetic operations: amount = uint256(cnt).mul(_value)
+    2. Add explicit overflow checks before multiplication
+    3. Use Solidity >=0.8.0 which has built-in overflow protection
+    4. Validate input parameters to prevent overflow conditions
+    5. Consider maximum limits for batch operations
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "*"
+gpt:
+  - role: user
+    content: |
+      Look at the code. Does it use the * or *= operator?
+      
+      Answer "Yes" if the code has * or *=
+      Answer "No" if it uses .mul()
+      
+      Respond with JSON: {"1": "Yes"} or {"1": "No"}

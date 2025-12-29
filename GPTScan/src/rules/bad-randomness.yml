@@ -1,0 +1,45 @@
+name: bad-randomness
+property:
+- Uses block properties for randomness
+- No proper validation of randomness sources
+functions:
+- GuessTheRandomNumberChallenge
+- addHashes128
+- calcHashes
+- makeBet
+- settle
+function_public: false
+function_inside:
+- block.blockhash(
+- block.number % 2
+- blockhash(
+- keccak256(block.blockhash(
+- uint(block.blockhash(
+- uint(block.blockhash(
+- uint(block.blockhash(
+- uint(block.blockhash(
+- uint(block.blockhash(
+- uint(block.blockhash(
+- uint(block.blockhash(
+- uint(block.blockhash(
+- uint(block.blockhash(
+- uint(block.blockhash(
+- uint(block.blockhash(
+- uint(block.blockhash(
+- uint(block.blockhash(
+- uint24(block.blockhash(
+function_not_inside:
+- require(
+- assert(
+output:
+  title: 'HIGH: Detects the use of bad randomness sources in Solidity contracts'
+  description: Detects the use of bad randomness sources in Solidity contracts
+  recommendation: Review and fix the identified vulnerability.
+activate: 'yes'
+check_only_modifier: false
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+    - CONSTANT: blockhash(

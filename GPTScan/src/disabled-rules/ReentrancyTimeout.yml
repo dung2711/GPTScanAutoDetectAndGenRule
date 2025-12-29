@@ -1,0 +1,42 @@
+name: reentrancy-timeout
+property:
+  - function makes external call
+  - function modifies balance variable
+functions:
+  - LCOpenTimeout
+  - openTimeout
+  - timeout
+  - timeoutClose
+  - forceClose
+  - emergencyClose
+function_public: True
+function_inside:
+  - ".transfer"
+  - ".call"
+  - ".send"
+function_not_inside:
+  - "ReentrancyGuard"
+  - "nonReentrant"
+  - "mutex"
+  - "locked"
+check_only_modifier: False
+activate:
+  "yes"
+output:
+  title: "SWC-107: Reentrancy Vulnerability"
+  description: "Function makes external calls before deleting state, creating reentrancy risk."
+  recommendation: |
+    1. Update state BEFORE external calls (Checks-Effects-Interactions pattern)
+    2. Use ReentrancyGuard modifier
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: ".transfer"
+gpt:
+  - role: user
+    content: |
+      Does the code make external transfers before deleting or resetting state?
+      
+      JSON: {"1": "Yes"} or {"1": "No"}

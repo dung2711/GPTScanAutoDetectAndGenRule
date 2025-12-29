@@ -1,0 +1,59 @@
+name: integer-overflow-timelock
+property:
+  - function modifies time-based variables using unchecked addition
+  - lockTime or unlockTime or releaseTime updated with += operator without SafeMath
+functions:
+  - increaseLockTime
+  - extendLockTime
+  - increaseLock
+  - extendLock
+  - updateLockTime
+  - setLockTime
+  - addLockTime
+  - postpone
+  - delay
+  - extend
+function_public: True
+function_inside:
+  - "+="
+  - "Time"
+function_not_inside:
+  - ".add("
+  - "SafeMath.add"
+  - "SafeMath."
+check_only_modifier: False
+activate:
+  "yes"
+output:
+  title: "SWC-101: Integer Overflow in Time Lock"
+  description: "Function performs unchecked addition on time-related variables (lockTime, unlockTime, etc.) without using SafeMath. An attacker can provide a very large value that causes integer overflow, wrapping the time to a small value (or zero), allowing immediate withdrawal/unlock instead of waiting for the intended lock period."
+  recommendation: |
+    1. Use SafeMath library for time-based arithmetic: lockTime = lockTime.add(seconds)
+    2. Add explicit overflow checks before modifying lock times
+    3. Use Solidity >=0.8.0 which has built-in overflow protection
+    4. Validate that time additions don't exceed reasonable bounds (e.g., max lock period)
+    5. Consider using require statements to prevent unreasonably large time increases
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "+="
+      - CONSTANT: "Time"
+gpt:
+  - role: user
+    content: |
+      Does this code modify a time-related variable (lockTime, unlockTime, releaseTime, etc.) using += operator?
+      
+      Answer "Yes" if you see pattern: lockTime += X or unlockTime += X or similar time variable
+      Answer "No" if you see: .add() or SafeMath or no time variable modification
+      
+      JSON only: {"1": "Yes"} or {"1": "No"}
+  - role: user
+    content: |
+      Does this code use SafeMath or .add() for the time modification, or is it unchecked += ?
+      
+      Answer "No" if UNSAFE (using += without SafeMath) - this is vulnerable
+      Answer "Yes" if SAFE (using .add() or SafeMath)
+      
+      Only answer based on the actual code shown.

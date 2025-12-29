@@ -1,0 +1,116 @@
+name: unchecked-send
+property:
+- function uses send
+- without checking return value
+functions:
+- Command
+- FundsTransfer
+- PartialFundsTransfer
+- WithdrawToHolder
+- WithdrawToken
+- call
+- callAddress
+- callExternal
+- callFirstTarget
+- callSecondTarget
+- callnotchecked
+- cash
+- claimThrone
+- donate
+- donateToWhale
+- execute
+- externalCall
+- fallback
+- finalize
+- forward
+- forwardTo
+- fundPuppets
+- getTokens
+- go
+- loseWager
+- makeCall
+- makeOldFucks
+- pay
+- payTo
+- payout
+- proxy
+- send
+- sendMoney
+- sendTo
+- sendToWinner
+- sweepCommission
+- tokens_buy
+- transfer
+- winPrize
+- withdraw
+- withdrawBalance
+- withdrawLeftOver
+- withdrawTo
+function_public: false
+function_inside:
+- .send
+function_not_inside:
+- .transfer(
+- require(owner.send
+- require(whale.send
+- require(address.send
+- require(msg.sender.send
+- require(recipient.send
+- require(beneficiary.send
+- assert(owner.send
+- assert(whale.send
+- if (owner.send
+- if (whale.send
+- if (!owner.send
+- if (!whale.send
+- success
+- result
+- bool success
+- bool result
+gpt:
+- role: user
+  content: 'Evaluate BOTH properties:
+
+    1. Does the function use .send() to transfer Ether?
+
+    2. Does the function NOT check the return value of .send()?
+
+
+    .send() returns a boolean (true/false) indicating success. If the return value
+    is not checked with require(), assert(), if statement, or stored in a variable,
+    it''s vulnerable.
+
+
+    Return "Yes" if BOTH are true (uses .send AND doesn''t check return value).
+
+    Return "No" if either: doesn''t use .send, OR checks the return value properly.
+
+    '
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+    - CONSTANT: .send
+output:
+  title: 'UC-002: Unchecked Send'
+  description: "The function uses .send() to transfer Ether without checking the return\
+    \ value. \n.send() returns false when it fails but does not revert the transaction.\
+    \ \nIgnoring the return value can lead to silent failures where the contract continues\
+    \ \nexecution even though the transfer failed, potentially causing loss of funds\
+    \ or \nincorrect state updates.\n"
+  recommendation: '1. Always check the return value of .send()
+
+    2. Use require(recipient.send(amount)) to ensure the send succeeded
+
+    3. Or capture return value: bool success = recipient.send(amount); require(success);
+
+    4. Consider using .transfer() which automatically reverts on failure
+
+    5. Or use call{value: amount}("") with proper return value checking
+
+    6. Document why .send() is used instead of .transfer() if there''s a specific
+    reason
+
+    '
+  severity: HIGH

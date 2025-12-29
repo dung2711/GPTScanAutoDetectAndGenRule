@@ -1,0 +1,61 @@
+name: integer-overflow-addition
+property:
+  - function modifies numeric variable using arithmetic
+  - and lacks SafeMath protection for overflow
+functions:
+  - transfer
+  - mint
+  - add
+  - increase
+  - increment
+  - stake
+  - lock
+  - buy
+  - purchase
+  - run
+  - deposit
+  - withdraw
+  - overflow
+  - local
+  - increaseLockTime
+function_public: True
+function_inside:
+  - "+"
+function_not_inside:
+  - ".add("
+  - "SafeMath.add"
+  - "SafeMath."
+  - "for ("
+  - "i++"
+  - "++i"
+  - "i += 1"
+  - "j++"
+  - "++j"
+  - "j += 1"
+check_only_modifier: False
+activate:
+  "yes"
+output:
+  title: "SWC-101: Integer Overflow in Addition"
+  description: "Function performs unchecked addition (balance + value or similar) without using SafeMath, which can cause integer overflow. An attacker can provide values that overflow, potentially wrapping around to small numbers and breaking contract logic."
+  recommendation: |
+    1. Use SafeMath library for all arithmetic operations: balance = balance.add(value)
+    2. Add explicit overflow checks before addition
+    3. Use Solidity >=0.8.0 which has built-in overflow protection
+    4. Validate that additions don't exceed maximum values
+    5. Consider using checked arithmetic in critical operations
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "+"
+gpt:
+  - role: user
+    content: |
+      Is SafeMath library missing from this arithmetic operation?
+      
+      Answer "No" if you see .add() or SafeMath
+      Answer "Yes" if arithmetic uses += or + without SafeMath
+      
+      Respond with JSON: {"1": "Yes"} or {"1": "No"}

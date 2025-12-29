@@ -1,0 +1,54 @@
+name: incorrect-constructor-name
+property:
+  - function name is similar to contract name suggesting it was intended as constructor
+  - but is a regular public function allowing anyone to call it and gain ownership
+functions:
+  - IamMissing
+  - DynamicPyramid
+  - initWallet
+  - initContract
+  - Constructor
+  - constructor_
+  - Construct
+function_inside:
+  - "owner ="
+  - "owner = msg.sender"
+  - "creator ="
+  - "creator = msg.sender"
+  - "admin ="
+  - "admin = msg.sender"
+function_not_inside:
+  - "require(msg.sender"
+  - "require(owner"
+  - "require(creator"
+  - "onlyOwner"
+gpt:
+  - role: user
+    content: |
+      Look at this function name and what it does.
+      
+      VULNERABLE pattern (answer YES):
+      - Function name looks like it should be a constructor (similar to contract name, contains "init", "construct", etc.)
+      - Sets owner = msg.sender or similar privileged assignment
+      - Is a regular public function, not a constructor
+      - Has NO access control (no require, no modifiers)
+      - Anyone can call it after deployment!
+      
+      SAFE pattern (answer NO):
+      - Is an actual constructor (in Solidity 0.5+ uses "constructor" keyword)
+      - Has proper access control (require, modifiers)
+      - Name doesn't suggest constructor intent
+      
+      Does this look like a mis-named constructor that allows anyone to become owner?
+      
+      Respond with JSON: {"1": "Yes"} or {"1": "No"}
+activate: "yes"
+output:
+  title: "SWC-118: Incorrect Constructor Name"
+  description: The function name suggests it was intended to be a constructor but is actually a regular public function. In Solidity versions before 0.4.22, constructors were defined by having the same name as the contract. This function appears to be a misnamed constructor, allowing anyone to call it after deployment and claim ownership of the contract.
+  recommendation: |
+    1. In Solidity 0.4.22+, use the "constructor" keyword instead of naming functions after the contract
+    2. Ensure constructor name exactly matches contract name in older Solidity versions
+    3. Add access control if the function must remain callable after deployment
+    4. Review all functions that set owner or privileged roles
+    5. Upgrade to Solidity 0.5.0+ which enforces constructor keyword

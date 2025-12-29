@@ -1,0 +1,72 @@
+name: short-address
+property:
+  - function accepts address parameter
+  - and uint parameter for transfers
+functions:
+  - sendCoin
+  - transfer
+  - transferFrom
+  - send
+  - sendTokens
+  - sendTo
+  - transferTo
+  - move
+  - withdraw
+  - withdrawTo
+  - pay
+  - payTo
+  - mint
+  - mintTo
+  - approve
+  - allocate
+  - distribute
+function_public: False
+function_inside:
+  - "address"
+  - "uint"
+  - "amount"
+  - "value"
+  - "balance"
+function_not_inside:
+  - "msg.data.length"
+  - "require(msg.data.length"
+  - "assert(msg.data.length"
+  - "if (msg.data.length"
+  - "address[]"
+  - "uint[]"
+  - "require(_tos.length"
+  - "require(recipients.length"
+  - "require(addresses.length"
+gpt:
+  - role: user
+    content: |
+      Does this function match these properties?
+      1. function has address and uint parameters
+      2. that are not validated for length
+      
+      Check if the function:
+      - Has address parameter (like 'to', 'recipient', 'addr')
+      - Has uint parameter (like 'amount', 'value', 'tokens')
+      - Does NOT validate msg.data.length
+      
+      Respond with JSON indicating which properties apply:
+      {"1": "Yes", "2": "Yes"} if both apply
+      {"1": "Yes", "2": "No"} if only first applies
+      {"1": "No", "2": "Yes"} if only second applies
+      {"1": "No", "2": "No"} if neither applies
+activate: "yes"
+output:
+  title: "SHORT-001: Short Address Attack Vulnerability"
+  description: The function accepts address and amount parameters for token transfers but does not validate msg.data.length. This allows attackers to exploit EVM's zero-padding behavior by sending transactions with shortened addresses, potentially causing the amount parameter to be shifted and multiplied by 256, transferring more tokens than intended.
+  recommendation: |
+    1. Add msg.data.length validation at the beginning of the function
+    2. Use require(msg.data.length >= 68) for functions with 2 parameters
+    3. Use require(msg.data.length >= 100) for functions with 3 parameters
+    4. Consider using OpenZeppelin's SafeERC20 library
+    5. Implement proper input validation for all external functions
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "address"

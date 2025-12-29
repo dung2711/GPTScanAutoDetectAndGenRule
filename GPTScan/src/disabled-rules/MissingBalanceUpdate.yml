@@ -1,0 +1,45 @@
+name: missing-balance-update
+property:
+  - function transfers ETH/tokens to msg.sender based on stored balance mapping
+  - does NOT update the balance after transfer allowing repeated withdrawals
+function_public: True
+function_inside:
+  - "transfer("
+function_not_inside:
+  - "balances[msg.sender] ="
+  - "balances[msg.sender] -="
+  - "balance[msg.sender] ="
+  - "balance[msg.sender] -="
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "transfer("
+gpt:
+  - role: user
+    content: |
+      This function contains a transfer() call.
+      
+      Does the function set a variable from a balance/balances mapping or variable,
+      then transfer() that amount, but NEVER reset/update the original balance/balances variable?
+      
+      VULNERABLE (answer YES):
+      uint256 amount = balances;
+      msg.sender.transfer(amount);
+      // NO update to balances!
+      
+      SAFE (answer NO):
+      uint256 amount = balances;
+      msg.sender.transfer(amount);
+      balances = 0;  // or balances -= amount
+      
+      Answer YES if balance variable is used but never updated.
+      Answer NO if balance is updated or not used at all.
+      
+      Respond with JSON: {"1": "Yes"} or {"1": "No"}
+activate: "yes"
+output:
+  title: "SWC-107: Missing Balance Update After Transfer"
+  description: "Function transfers ETH/tokens based on stored balance but does not update the balance mapping, allowing repeated withdrawals"
+  recommendation: "Add balance update after transfer: balances[msg.sender] = 0 or balances[msg.sender] -= amount"

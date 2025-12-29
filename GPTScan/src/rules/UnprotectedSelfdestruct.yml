@@ -1,0 +1,45 @@
+name: unprotected-selfdestruct
+property:
+  - function calls selfdestruct or suicide
+  - and has no access control to restrict who can call it
+check_only_modifier: False
+function_public: True
+function_inside:
+  - selfdestruct
+  - suicide
+function_not_inside:
+  - REGEX: require\(.*msg(\.)?(s|S)ender\s*==\s*owner
+  - REGEX: require\(.*owner\s*==\s*msg(\.)?(s|S)ender
+modifier_not_contain_any:
+  - ['onlyOwner', 'onlyAdmin', 'auth', 'authorized']
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "selfdestruct"
+      - CONSTANT: "suicide"
+gpt:
+  - role: user
+    content: |
+      Does this function call selfdestruct/suicide without access control?
+      
+      Check if:
+      1. Function contains selfdestruct() or suicide() call
+      2. Function has NO onlyOwner/onlyAdmin modifier
+      3. Function has NO require(msg.sender == owner) check
+      
+      If it calls selfdestruct AND has no access control, answer "Yes" (vulnerable).
+      If it has access control protection, answer "No" (safe).
+      
+      Respond with JSON: {"1": "Yes"} or {"1": "No"}
+activate: "yes"
+output:
+  title: "SWC-106: Unprotected SELFDESTRUCT Instruction"
+  description: The function contains a selfdestruct (or suicide) call without proper access control. Any user can call this function to permanently destroy the contract and transfer all remaining Ether to an arbitrary address. This is a critical vulnerability that allows complete contract destruction by unauthorized parties.
+  recommendation: |
+    1. Add proper access control (require(msg.sender == owner))
+    2. Use onlyOwner or similar modifiers
+    3. Consider if selfdestruct is necessary at all
+    4. Implement multi-sig requirements for critical operations
+    5. Consider using withdrawal patterns instead of selfdestruct

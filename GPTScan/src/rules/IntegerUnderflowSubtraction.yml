@@ -1,0 +1,56 @@
+name: integer-underflow-subtraction
+property:
+  - function has arithmetic operation with minus sign
+  - and lacks SafeMath protection for underflow
+functions:
+  - transfer
+  - withdraw
+  - burn
+  - decrease
+  - decrement
+  - remove
+  - subtract
+  - run
+  - init
+  - initialize
+  - set
+  - update
+  - modify
+  - underflow
+  - local
+function_public: True
+function_inside:
+  - "-"
+function_not_inside:
+  - ".sub("
+  - "SafeMath.sub"
+  - "SafeMath."
+check_only_modifier: False
+activate:
+  "yes"
+output:
+  title: "SWC-101: Integer Underflow in Subtraction"
+  description: "Function performs unchecked subtraction (balance - value or similar) without using SafeMath or require checks, which can cause integer underflow. An attacker can provide values that underflow, wrapping around to maximum uint256 value and breaking contract logic."
+  recommendation: |
+    1. Use SafeMath library for all arithmetic operations: balance = balance.sub(value)
+    2. Add explicit underflow checks before subtraction: require(balance >= value)
+    3. Use Solidity >=0.8.0 which has built-in underflow protection
+    4. Validate that subtraction won't result in negative values
+    5. Use require() statements to ensure sufficient balance before subtraction
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "-"
+gpt:
+  - role: user
+    content: |
+      Look at the code. Is the -= operator present?
+      
+      Just check if you see the -= symbol.
+      
+      Answer "Yes" if -= is in the code
+      Answer "No" if .sub() is used instead
+      
+      Respond with JSON: {"1": "Yes"} or {"1": "No"}

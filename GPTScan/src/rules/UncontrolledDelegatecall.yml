@@ -1,0 +1,47 @@
+name: uncontrolled-delegatecall
+property:
+  - function performs delegatecall to user-controlled address
+  - without validating or restricting the target address
+functions:
+  - forward
+  - delegate
+  - delegateTo
+  - proxy
+  - execute
+  - call
+  - invoke
+function_public: True
+function_inside:
+  - delegatecall
+check_only_modifier: False
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "delegatecall"
+gpt:
+  - role: user
+    content: |
+      Does this function perform delegatecall where the target address comes from a function parameter or user input?
+      
+      Look for patterns like:
+      - callee.delegatecall(...)
+      - target.delegatecall(...)
+      - _address.delegatecall(...)
+      - delegatecall to a parameter instead of a hardcoded/immutable address
+      
+      Answer YES if delegatecall target is controlled by function parameters or user input.
+      Answer NO if delegatecall is to a hardcoded constant or immutable address.
+      
+      Respond with JSON: {"1": "Yes"} or {"1": "No"}
+activate: "yes"
+output:
+  title: "SWC-112: Delegatecall to Untrusted Callee"
+  description: The function performs delegatecall to an address that is controlled by user input or function parameters. Delegatecall executes code in the context of the calling contract, preserving msg.sender and msg.value, and can modify the caller's storage. An attacker can provide a malicious contract address and execute arbitrary code, potentially taking over the contract completely.
+  recommendation: |
+    1. Never use delegatecall with user-controlled addresses
+    2. Only delegatecall to trusted, immutable library addresses
+    3. Use hardcoded constant addresses for delegatecall targets
+    4. If dynamic delegatecall is required, implement strict whitelisting
+    5. Consider using regular call() instead of delegatecall if you don't need storage access

@@ -1,0 +1,53 @@
+name: denial-of-service
+property:
+  - function calls send inside require statement
+  - making contract vulnerable to DOS
+functions:
+  - bid
+  - refund
+  - refundAll
+  - withdraw
+  - payout
+  - claim
+  - distribute
+  - transfer
+  - send
+  - pay
+  - payWinner
+  - returnFunds
+  - auction
+  - DosAuction
+function_public: False
+function_inside:
+  - "require("
+  - ".send("
+  - ".transfer("
+  - ".call"
+function_not_inside:
+  - "// safe"
+  - "// protected"
+  - "pull"
+  - "withdraw pattern"
+gpt:
+  - role: user
+    content: |
+      Does this function call .send() or .transfer() inside require() or assert()?
+      
+      This can cause denial of service because if the recipient reverts, the entire transaction fails.
+      
+      Respond with JSON: {"1": "Yes"} or {"1": "No"}
+activate: "yes"
+output:
+  title: "DOS-001: Denial of Service via Failed External Call"
+  description: The function uses require() or assert() to check the result of an external call (send/transfer/call). If the recipient maliciously reverts, it can permanently block the contract's execution, causing denial of service.
+  recommendation: |
+    1. Use the withdrawal pattern - let users pull their funds instead of pushing
+    2. Don't use require() with send/transfer/call results  
+    3. Handle failed transfers gracefully without reverting
+    4. Use call{value:amount}("") with proper error handling
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "require("

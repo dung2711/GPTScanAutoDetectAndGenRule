@@ -1,0 +1,53 @@
+name: useless-uint-comparison
+property:
+  - function has require() or assert() checking if uint expression >= 0
+  - this check is always true for unsigned integers and provides no protection
+functions:
+  - transfer
+  - withdraw
+  - burn
+  - send
+  - redeem
+  - claim
+function_public: True
+function_inside:
+  - "require("
+  - ">= 0"
+function_not_inside:
+  - "SafeMath"
+  - "int256"
+  - "int "
+check_only_modifier: False
+activate:
+  "yes"
+output:
+  title: "SWC-101: Useless Unsigned Integer Comparison (Always True)"
+  description: "Function uses require() or assert() to check if an unsigned integer (uint) expression is >= 0. This check is ALWAYS true for uint types and provides no underflow protection. The subtraction in the comparison itself can underflow, wrapping to a large positive number, making the >= 0 check pass even when underflow occurs."
+  recommendation: |
+    1. For underflow protection: require(balance >= value) BEFORE doing balance - value
+    2. Never check if (balance - value >= 0) for uint - this is always true
+    3. Use SafeMath library: balance = balance.sub(value)
+    4. Upgrade to Solidity >=0.8.0 with built-in overflow protection
+    5. Remove useless >= 0 checks and add proper balance comparisons
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "require("
+      - CONSTANT: ">= 0"
+gpt:
+  - role: user
+    content: |
+      Look at the code. Is there a require() statement that checks:
+      require(balances[msg.sender] - _value >= 0)
+      or
+      require(balance - value >= 0)
+      or similar pattern where uint subtraction result is compared to >= 0?
+      
+      Answer "Yes" if you see this EXACT pattern: subtraction inside require compared to >= 0
+      Answer "No" if you don't see this pattern
+      
+      This is ALWAYS a bug because uint is always >= 0, even after underflow.
+      
+      JSON only: {"1": "Yes"} or {"1": "No"}

@@ -1,0 +1,48 @@
+name: unprotected-initializer
+property:
+  - function is an initialization function that can be called by anyone
+  - this allows attacker to re-initialize contract and take ownership or change critical parameters
+functions:
+  - init
+  - initialize
+  - initWallet
+  - initMultiowned
+  - initDaylimit
+  - setup
+  - setUp
+  - construct
+check_only_modifier: True
+function_public: True
+function_inside:
+  - "="
+function_not_inside:
+  - "require(msg.sender"
+  - "require(owner"
+  - "onlyOwner"
+  - "initialized"
+  - "initializer"
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "="
+gpt:
+  - role: user
+    content: |
+      Does this initialization function lack proper access control?
+      
+      An initialization function should either:
+      - Check msg.sender authorization (require(msg.sender == owner))
+      - Have access control modifiers (onlyOwner)
+      - Check initialization status (require(!initialized))
+      
+      Answer YES if this init function can be called by anyone without checks.
+      Answer NO if it has proper access control or initialization checks.
+      
+      Respond with JSON: {"1": "Yes"} or {"1": "No"}
+activate: "yes"
+output:
+  title: "SWC-118: Unprotected Initialization Function"
+  description: "This initialization function lacks access control, allowing anyone to call it and potentially re-initialize the contract to take ownership or modify critical state variables"
+  recommendation: "Add access control checks (require(msg.sender == owner) or onlyOwner modifier) or initialization guards (require(!initialized))"

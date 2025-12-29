@@ -1,0 +1,62 @@
+name: approve-race-condition
+property:
+  - change allowance from non-zero to different non-zero value without restriction
+  - and could be exploited via race condition where spender can spend old allowance plus new allowance
+functions:
+  - approve
+  - _approve
+  - setApproval
+function_public: True
+function_parameters:
+  - address
+  - uint256
+function_inside:
+  - _allowed
+  - allowance
+function_not_inside:
+  - increaseAllowance
+  - decreaseAllowance
+check_only_modifier: False
+activate:
+  "yes"
+output:
+  title: "SWC-114: Transaction Order Dependence (Race Condition)"
+  description: The approve function allows changing allowance from non-zero to non-zero value. A malicious spender can front-run the approval change transaction and spend the old allowance, then spend the new allowance after the transaction is mined, effectively spending more than intended.
+  recommendation: |
+    1. Require allowance to be 0 before setting a new non-zero value: require(allowed[msg.sender][spender] == 0 || value == 0)
+    2. Use increaseAllowance() and decreaseAllowance() instead of approve()
+    3. Implement OpenZeppelin's SafeERC20 pattern with forceApprove()
+static:
+  format: not_need
+  args:
+    - constant: "true"
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "true"
+gpt:
+  - role: user
+    content: |
+      Does this approve function allow changing allowance from a non-zero value to another non-zero value without requiring the current allowance to be zero first?
+      
+      If yes, this creates a race condition vulnerability where:
+      1. Alice approves Bob for 100 tokens
+      2. Alice wants to change it to 50 tokens
+      3. Bob sees the transaction in mempool and front-runs it
+      4. Bob spends 100 tokens before the change
+      5. After the change, Bob can spend another 50 tokens
+      6. Total: Bob spent 150 tokens instead of intended 50
+      
+      Look for these vulnerability patterns:
+      - Direct assignment to allowance variable (e.g., _allowed = value, allowed = value, allowances = value)
+      - Assignment without checking current value is zero first
+      - No require(current_allowance == 0) or similar check
+      
+      Check if the function has any of these protections:
+      - Requires current allowance to be 0 before setting new value (e.g., require(_allowed == 0))
+      - Uses increaseAllowance/decreaseAllowance pattern instead
+      - Has other mechanisms to prevent the race condition
+      
+      Note: Code may show simplified patterns like "_allowed = value" which represents allowance mapping assignment.
+      
+      Answer with 'yes' if vulnerable (no protection), 'no' if safe (has protection).

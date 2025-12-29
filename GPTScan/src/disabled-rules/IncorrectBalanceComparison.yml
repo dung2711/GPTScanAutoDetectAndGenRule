@@ -1,0 +1,47 @@
+name: incorrect-balance-comparison
+property:
+  - function has transfer after require with amount and balance
+  - and require uses wrong operator allowing unlimited withdrawal
+functions:
+  - withdraw
+  - claim
+  - redeem
+  - getReward
+  - payout
+  - refund
+  - cashout
+function_public: True
+check_only_modifier: False
+function_inside:
+  - "require("
+  - ">="
+  - "transfer("
+function_not_inside:
+  - "batchTransfer"
+  - "multiTransfer"
+  - ".length"
+  - "cnt *"
+  - "count *"
+  - "> 0"
+  - "!= 0"
+  - "balance >="
+  - "balances >="
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - REGEX: require\s*\([^)]*amount\s*>=\s*balance
+gpt:
+  - role: user
+    content: |
+      The correct balance check should be: require(amount <= balance) or require(balance >= amount)
+      
+      Does this code use the OPPOSITE pattern (amount >= balance)?
+      
+      Respond with JSON: {"1": "Yes"} if opposite, {"1": "No"} if correct
+activate: "no"
+output:
+  title: "LOGIC-001: Incorrect Balance Comparison Operator"
+  description: "Function uses inverted comparison operator (>= instead of <=) in balance check, allowing withdrawal of unlimited amounts"
+  recommendation: "Change the comparison operator from >= to <= in the require statement to properly restrict withdrawals to the user's balance"

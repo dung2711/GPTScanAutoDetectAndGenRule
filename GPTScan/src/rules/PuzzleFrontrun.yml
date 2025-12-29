@@ -1,0 +1,59 @@
+name: puzzle-solution-frontrun
+property:
+  - have a public function that anyone can call
+  - and that transfers value to caller which could be frontrun by observing transaction data
+functions:
+  - solve
+  - claim
+  - claimReward
+  - verify
+  - submit
+  - answer
+  - redeem
+  - setReward
+function_public: True
+function_inside:
+  - transfer
+  - send
+function_not_inside:
+  - transferFrom(msg.sender
+  - transferFrom(_msgSender
+  - REGEX: require\(.*msg(\.)?(s|S)ender\s*==\s*owner
+  - REGEX: require\(.*owner\s*==\s*msg(\.)?(s|S)ender
+  - onlyOwner
+check_only_modifier: True
+activate:
+  "yes"
+output:
+  title: "SWC-114: Front-Running Puzzle Solution"
+  description: The function verifies a solution and transfers funds to the caller. An attacker can observe the solution in the mempool and submit the same solution with higher gas price to receive the reward.
+  recommendation: |
+    1. Use commit-reveal scheme: Users commit hash of solution first, then reveal after commitment is mined
+    2. Restrict solver to pre-registered addresses
+    3. Use time-locks or other mechanisms to prevent immediate reward claiming
+static:
+  format: not_need
+  args:
+    - constant: "transfer"
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: "transfer"
+gpt:
+  - role: user
+    content: |
+      Does this function allow anyone to submit a solution and receive a reward/transfer without pre-registration or ownership checks?
+      
+      This creates a front-running vulnerability where:
+      1. User A finds the solution and submits transaction
+      2. Attacker sees the solution in mempool
+      3. Attacker copies the solution and submits with higher gas
+      4. Attacker's transaction gets mined first and receives the reward
+      5. User A's transaction reverts or receives nothing
+      
+      Check if the function has protections:
+      - Requires msg.sender to match a specific address/owner
+      - Has claimed/used flags to prevent duplicate submissions
+      - Uses commit-reveal or other frontrun protection
+      
+      Answer with 'yes' if vulnerable (no protection), 'no' if safe (has protection).

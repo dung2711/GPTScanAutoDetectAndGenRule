@@ -1,0 +1,127 @@
+name: unchecked-low-level-call
+property:
+- function uses low-level call
+- without checking return value
+functions:
+- Command
+- FundsTransfer
+- PartialFundsTransfer
+- WitdrawTokenToHolder
+- WithdrawToHolder
+- WithdrawToken
+- call
+- callAddress
+- callExternal
+- callFirstTarget
+- callSecondTarget
+- callnotchecked
+- cash
+- claimThrone
+- deliver
+- donate
+- donateToWhale
+- execute
+- externalCall
+- fallback
+- finalize
+- forward
+- forwardTo
+- fundPuppets
+- getTokens
+- go
+- loseWager
+- makeCall
+- makeOldFucks
+- pay
+- payTo
+- payout
+- play
+- proxy
+- send
+- sendMoney
+- sendTo
+- sendToWinner
+- sweepCommission
+- tokens_buy
+- transfer
+- winPrize
+- withdraw
+- withdrawBalance
+- withdrawLeftOver
+- withdrawTo
+function_public: false
+function_inside:
+- .call
+- .call.value
+- .delegatecall
+- .callcode
+- .send
+function_not_inside:
+- require(owner.send
+- require(whale.send
+- require(address.send
+- require(msg.sender.send
+- assert(owner.send
+- assert(whale.send
+- if (owner.send
+- if (whale.send
+- success
+- result
+- bool success
+gpt:
+- role: user
+  content: 'Evaluate BOTH properties:
+
+    1. function uses low-level call
+
+    2. without checking return value
+
+
+    Check if:
+
+    - Uses .call, .call.value, .delegatecall, .callcode, or .send
+
+    - Does NOT check return value with require(), assert(), if statement, or bool
+    variable
+
+    - The return value is ignored (not assigned to variable or used in condition)
+
+
+    Respond with BOTH:
+
+    {"1": "Yes", "2": "Yes"} if uses low-level call AND doesn''t check return
+
+    {"1": "Yes", "2": "No"} if uses low-level call but DOES check return
+
+    {"1": "No", "2": "Yes"} if doesn''t use low-level call
+
+    {"1": "No", "2": "No"} if neither
+
+    '
+activate: 'yes'
+output:
+  title: 'UC-001: Unchecked Low-Level Call'
+  description: The function uses low-level calls (.call, .call.value, .delegatecall,
+    .callcode) or .send() without checking the return value. Low-level calls and send()
+    return false when they fail but do not revert the transaction. Ignoring the return
+    value can lead to silent failures where the contract continues execution even
+    though the call failed, potentially causing loss of funds or incorrect state updates.
+  recommendation: '1. Always check the return value of low-level calls
+
+    2. Use require(address.call(...)) to ensure the call succeeded
+
+    3. Or capture return value: (bool success, ) = address.call(...); require(success)
+
+    4. Consider using .transfer() or .send() with proper checks instead
+
+    5. For delegate calls, always verify return values
+
+    6. Document why low-level calls are necessary if used
+
+    '
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+    - CONSTANT: call

@@ -1,0 +1,68 @@
+name: dos-gas-limit
+property:
+  - function contains operations on arrays
+  - that could be very large
+functions:
+  - emptyCreditors
+  - addCreditors
+  - removeAll
+  - clearAll
+  - deleteAll
+  - resetAll
+  - distributeAll
+  - payAll
+  - refundAll
+  - processAll
+  - clear
+  - reset
+  - empty
+  - remove
+  - fill
+  - populate
+  - lendGovernmentMoney
+  - Government
+  - DosNumber
+  - DosGas
+  - DosOneFunc
+function_public: False
+function_inside:
+  - "creditorAddresses"
+  - "array"
+  - "numElements"
+  - "listAddresses"
+function_not_inside:
+  - "require(i <"
+  - "require(count <"
+  - "break"
+  - "MAX_"
+  - "LIMIT"
+gpt:
+  - role: user
+    content: |
+      Does this function operate on an array without proper size limits?
+      
+      Check if:
+      1. Function reads/writes/iterates over an array
+      2. Array size is not bounded by a reasonable limit
+      3. Could cause out-of-gas error with large arrays
+      
+      If it operates on unbounded arrays, answer "Yes" (vulnerable).
+      If it has proper size limits, answer "No" (safe).
+      
+      Respond with JSON: {"1": "Yes"} or {"1": "No"}
+activate: "yes"
+output:
+  title: "DOS-002: Denial of Service via Gas Limit"
+  description: The function operates on an unbounded array or uses loops without iteration limits. With large arrays, this can exceed the block gas limit, making the function permanently unusable and causing denial of service.
+  recommendation: |
+    1. Add maximum array size limits
+    2. Use pull-over-push pattern (let users process their own data)
+    3. Implement pagination for large arrays
+    4. Add iteration limits (e.g., process only N items per call)
+    5. Avoid unbounded loops over storage arrays
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: ".length"

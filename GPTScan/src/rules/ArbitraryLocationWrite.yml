@@ -1,0 +1,54 @@
+name: arbitrary-location-write
+property:
+  - function modifies array length without access control
+  - this can enable arbitrary storage writes through array index manipulation
+functions:
+  - Pop
+  - Remove
+  - Delete
+  - Shrink
+  - Decrease
+  - Reduce
+function_public: True
+function_inside:
+  - .length--
+function_not_inside:
+  - REGEX: require\(.*msg(\.)?(s|S)ender\s*==\s*owner
+  - REGEX: require\(.*owner\s*==\s*msg(\.)?(s|S)ender
+  - onlyOwner
+  - onlyAdmin
+  - REGEX: require\(.*authorized
+  - REGEX: require\(.*\.length\s*>\s*0
+  - REGEX: require\(.*\.length\s*>=\s*1
+check_only_modifier: True
+activate:
+  "yes"
+output:
+  title: "SWC-124: Arbitrary Location Write via Array Length Manipulation"
+  description: The function decreases array length without proper access control or bounds checking. In Solidity <0.6.0, manipulating array.length can enable writing to arbitrary storage locations, potentially overwriting critical variables like owner addresses.
+  recommendation: |
+    1. Add access control checks (onlyOwner) to functions modifying array length
+    2. Check array is not empty before decrementing: require(array.length > 0)
+    3. Use Solidity >=0.6.0 where array.length is read-only for non-memory arrays
+    4. Avoid direct array.length manipulation; use .pop() method instead
+    5. Consider using mappings instead of arrays for dynamic data structures
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: ".length--"
+gpt:
+  - role: user
+    content: |
+      Does this function decrease an array's length (.length--) without checking if the array is empty?
+      
+      Answer YES if:
+      - Code contains .length-- or array.length--
+      - No require() statement checks array.length > 0 BEFORE the decrement
+      
+      Answer NO if:
+      - No array length decrement exists
+      - There's a require(array.length > 0) check before the decrement
+      
+      Respond with JSON: {"1": "Yes"} or {"1": "No"}

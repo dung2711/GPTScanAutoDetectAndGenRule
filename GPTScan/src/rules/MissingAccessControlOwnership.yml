@@ -1,0 +1,74 @@
+name: missing-access-control-ownership
+property:
+  - modifies ownership/admin/authorization state (e.g., owners/admins mapping or owner variables)
+  - and lacks strong access control (no onlyOwner/onlyAdmin and no explicit require(msg.sender == owner|admin|root|creator); weak checks like require(owners[msg.sender] != 0) are insufficient)
+functions:
+  - newOwner
+  - addOwner
+  - setOwner
+  - changeOwner
+  - initWallet
+  - initContract
+  - init
+  - grantRole  
+  - addAdmin
+  - setAdmin
+  - authorize
+  - grant
+function_inside:
+  - owners[_owner] = msg.sender
+  - owners[
+  - owner =
+  - creator =
+  - admins[
+  - admin =
+  - authorized[
+function_not_inside:
+  - REGEX: require\(.*msg(\.)?(s|S)ender\s*==\s*owner
+  - REGEX: require\(.*owner\s*==\s*msg(\.)?(s|S)ender
+  - REGEX: require\(.*msg(\.)?(s|S)ender\s*==\s*creator
+  - REGEX: require\(.*creator\s*==\s*msg(\.)?(s|S)ender
+  - REGEX: require\(.*msg(\.)?(s|S)ender\s*==\s*root
+  - REGEX: require\(.*msg(\.)?(s|S)ender\s*==\s*admin
+  - REGEX: function\s+[0-9A-Za-z_]+\s*\(.*\)\s*(public|external)\s+[0-9A-Za-z_]*only(Owner|Admin|Role)
+check_only_modifier: True
+modifier_not_contain_any:
+  - ['onlyOwner', 'onlyAdmin', 'onlyRole', 'auth', 'authorized']
+function_visibility_any:
+  - external
+  - public
+function_parameters:
+  - address
+function_name_any:
+  
+weak_require_not_allow:
+  - REGEX: require\(\s*owners\[\s*msg(\.)?(s|S)ender\s*\]\s*!=\s*0\s*\)
+  - REGEX: require\(\s*_owner\s*!=\s*0\s*\)
+activate: "yes"
+output:
+  title: "SWC-105: Unprotected Critical Function - Missing Access Control on Ownership Modification"
+  description: The function modifies ownership or authorization state (owners mapping, admin addresses, etc.) without proper access control. Anyone can call this function to grant themselves or others elevated privileges, completely compromising the contract's security model.
+  recommendation: |
+    1. Add onlyOwner or onlyAdmin modifier to restrict who can modify ownership
+    2. Use require(msg.sender == owner) to verify caller authorization
+    3. Implement multi-signature or timelock for critical ownership changes
+    4. Follow principle of least privilege - minimize functions that can modify access control
+    5. Consider using OpenZeppelin's Ownable or AccessControl contracts
+static:
+  format: not_need
+  rule:
+    name: in_code
+    args:
+      - CONSTANT: owners[
+      - CONSTANT: = msg.sender
+gpt:
+  - role: user
+    content: |
+      This function modifies ownership/admin/auth state (e.g., owners[_owner] = msg.sender).
+      It has NO strong access control: no onlyOwner/onlyAdmin/onlyRole modifier AND no require(msg.sender == owner|admin|root|creator). Weak checks like require(owners[msg.sender] != 0) or require(_owner != 0) DO NOT count.
+      Based on these criteria, is access control missing?
+      Respond ONLY with JSON: {"1": "Yes"}
+  - role: user
+    content: |
+      Confirm: The function lacks onlyOwner/onlyAdmin/onlyRole modifiers and lacks explicit require(msg.sender == owner|admin|root|creator). Therefore, it is VULNERABLE.
+      Respond ONLY with JSON: {"1": "Yes"}
